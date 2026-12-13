@@ -1,8 +1,14 @@
 
 import { pool } from '../config/database.js';
 
-export const getNotifications = async (userId, { limit = 20, offset = 0 } = {}) => {
-  const [rows] = await pool.execute(
+export const getNotifications = async (
+  userId,
+  { limit = 20, offset = 0 } = {}
+) => {
+  limit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 20));
+  offset = Math.max(0, Number.parseInt(offset, 10) || 0);
+
+  const [rows] = await pool.query(
     `SELECT
        id,
        user_id AS userId,
@@ -16,8 +22,8 @@ export const getNotifications = async (userId, { limit = 20, offset = 0 } = {}) 
      FROM notifications
      WHERE user_id = ?
      ORDER BY created_at DESC, id DESC
-     LIMIT ? OFFSET ?`,
-    [userId, limit, offset]
+     LIMIT ${limit} OFFSET ${offset}`,
+    [userId]
   );
 
   return rows;

@@ -50,6 +50,7 @@ export const env = {
   DB_USER: process.env.DB_USER || 'clientflow_user',
   DB_PASSWORD: process.env.DB_PASSWORD || '',
   DB_NAME: process.env.DB_NAME || 'clientflow_db',
+  DB_SSL: process.env.DB_SSL === 'true',
 
   // Brevo SMTP configuration
   MAIL_HOST: process.env.MAIL_HOST || 'smtp-relay.brevo.com',

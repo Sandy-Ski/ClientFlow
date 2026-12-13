@@ -1,8 +1,22 @@
 
 import mysql from 'mysql2/promise';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { env } from './env.js';
 
-// Create a connection pool
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const sslConfig = env.DB_SSL
+  ? {
+      ca: fs.readFileSync(
+        path.resolve(__dirname, '../../certs/tidb-ca.pem'),
+        'utf8'
+      ),
+      rejectUnauthorized: true,
+    }
+  : undefined;
 
 export const pool = mysql.createPool({
   host: env.DB_HOST,
@@ -15,16 +29,15 @@ export const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
 
-  allowPublicKeyRetrieval: true,
+  ...(sslConfig && { ssl: sslConfig }),
 });
 
-// Test database connection
 export const testDatabaseConnection = async () => {
   const connection = await pool.getConnection();
 
   try {
     await connection.query('SELECT 1');
-    console.log('MySQL database connected successfully!');
+    console.log('Database connected successfully!');
   } finally {
     connection.release();
   }

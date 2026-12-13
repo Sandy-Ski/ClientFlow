@@ -61,3 +61,9 @@ test-results/
 Thumbs.db
 desktop.ini
 
+# Database migration exports
+server/database/clientflow_data*.sql
+
+# Intermediate schema files
+server/database/clientflow_schema_import.sql
+server/database/clientflow_schema_tidb.sql

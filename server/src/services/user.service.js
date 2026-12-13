@@ -30,6 +30,9 @@ export const getAllUsers = async ({
   role = '',
   status = '',
 } = {}) => {
+  page = Math.max(1, Number.parseInt(page, 10) || 1);
+  limit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 10));
+
   const conditions = [];
   const values = [];
 
@@ -59,14 +62,14 @@ conditions.push('deleted_at IS NULL');
 
   const offset = (page - 1) * limit;
 
-  const [users] = await pool.execute(
-    `SELECT ${USER_FIELDS}
-     FROM users
-     ${whereClause}
-     ORDER BY created_at DESC
-     LIMIT ? OFFSET ?`,
-    [...values, limit, offset]
-  );
+const [users] = await pool.query(
+  `SELECT ${USER_FIELDS}
+   FROM users
+   ${whereClause}
+   ORDER BY created_at DESC
+   LIMIT ${limit} OFFSET ${offset}`,
+  values
+);
 
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS total
