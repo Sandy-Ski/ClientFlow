@@ -162,3 +162,34 @@ GitHub: https://github.com/Sandy-Ski/ClientFlow
 ---
 
 **ClientFlow** — Manage clients, projects, and tasks in one place.
+
+
+## Application Screenshots
+
+### Dashboard
+![ClientFlow Dashboard](screenshots/01-dashboard.png)
+
+### Authentication
+| Login | Register |
+|---|---|
+| ![Login](screenshots/02-login.png) | ![Register](screenshots/03-register.png) |
+
+### Core Management
+| Clients | Projects |
+|---|---|
+| ![Clients](screenshots/04-clients.png) | ![Projects](screenshots/05-projects.png) |
+
+### Tasks
+![Tasks](screenshots/06-tasks.png)
+
+### Analytics
+![Analytics](screenshots/07-analytics.png)
+
+### User Management
+![User Management](screenshots/09-user-management.png)
+
+### Notifications
+![Notifications](screenshots/10-notifications.png)
+
+### Settings
+![Settings](screenshots/08-settings.png)
