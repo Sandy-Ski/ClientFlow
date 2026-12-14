@@ -52,13 +52,10 @@ export const env = {
   DB_NAME: process.env.DB_NAME || 'clientflow_db',
   DB_SSL: process.env.DB_SSL === 'true',
 
-  // Brevo SMTP configuration
-  MAIL_HOST: process.env.MAIL_HOST || 'smtp-relay.brevo.com',
-  MAIL_PORT: Number(process.env.MAIL_PORT || 587),
-  MAIL_USER: process.env.MAIL_USER || '',
-  MAIL_PASS: process.env.MAIL_PASS || '',
-  MAIL_FROM: process.env.MAIL_FROM || '',
-  MAIL_FROM_NAME: process.env.MAIL_FROM_NAME || 'ClientFlow',
+// Brevo HTTP API configuration
+BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+MAIL_FROM: process.env.MAIL_FROM || '',
+MAIL_FROM_NAME: process.env.MAIL_FROM_NAME || 'ClientFlow',
 
   FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173',
 };

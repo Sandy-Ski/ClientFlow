@@ -1,45 +1,63 @@
 
-import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 
-const transporter = nodemailer.createTransport({
-  host: env.MAIL_HOST,
-  port: env.MAIL_PORT,
-  secure: env.MAIL_PORT === 465,
-  auth: {
-    user: env.MAIL_USER,
-    pass: env.MAIL_PASS,
-  },
-});
+const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 
-// Send an email
+// Send an email through Brevo HTTP API
 export const sendEmail = async ({
   to,
   subject,
   text,
   html,
 }) => {
-  if (
-    !env.MAIL_HOST ||
-    !env.MAIL_USER ||
-    !env.MAIL_PASS ||
-    !env.MAIL_FROM
-  ) {
-    throw new Error('Brevo SMTP configuration is incomplete.');
+  if (!env.BREVO_API_KEY || !env.MAIL_FROM) {
+    throw new Error('Brevo API configuration is incomplete.');
   }
 
-  return transporter.sendMail({
-    from: `"${env.MAIL_FROM_NAME}" <${env.MAIL_FROM}>`,
-    to,
-    subject,
-    text,
-    html,
+  if (!to || !subject || (!text && !html)) {
+    throw new Error('Recipient, subject, and email content are required.');
+  }
+
+  const response = await fetch(BREVO_API_URL, {
+    method: 'POST',
+    headers: {
+      'accept': 'application/json',
+      'api-key': env.BREVO_API_KEY,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: {
+        name: env.MAIL_FROM_NAME || 'ClientFlow',
+        email: env.MAIL_FROM,
+      },
+      to: [{ email: to }],
+      subject,
+      ...(text ? { textContent: text } : {}),
+      ...(html ? { htmlContent: html } : {}),
+    }),
+    signal: AbortSignal.timeout(15000),
   });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      `Brevo API error (${response.status}): ${
+        result.message || 'Email could not be sent.'
+      }`
+    );
+  }
+
+  return result;
 };
 
-// Verify Brevo SMTP connection
+// No SMTP connection is needed with the HTTP API.
 export const verifyEmailConnection = async () => {
-  return transporter.verify();
+  if (!env.BREVO_API_KEY || !env.MAIL_FROM) {
+    throw new Error('Brevo API configuration is incomplete.');
+  }
+
+  return true;
 };
 
 // Send a test email through Brevo
@@ -51,9 +69,7 @@ export const sendTestEmail = async (to) => {
   return sendEmail({
     to,
     subject: 'ClientFlow - Brevo Email Test',
-
     text: 'Congratulations! Your ClientFlow Brevo email configuration is working.',
-
     html: `
       <!DOCTYPE html>
       <html>
@@ -61,13 +77,10 @@ export const sendTestEmail = async (to) => {
           <meta charset="UTF-8" />
           <title>ClientFlow Email Test</title>
         </head>
-
         <body style="margin:0;padding:40px;background:#f1f5f9;font-family:Arial,sans-serif;">
           <div style="max-width:560px;margin:auto;padding:32px;background:#ffffff;border-radius:12px;">
             <h1 style="color:#2563eb;">ClientFlow</h1>
-
             <h2 style="color:#0f172a;">Brevo Email Test</h2>
-
             <p style="color:#475569;line-height:1.6;">
               Your ClientFlow application successfully sent this test email through Brevo.
             </p>
