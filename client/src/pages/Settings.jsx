@@ -46,6 +46,47 @@ function Feedback({ message, type }) {
   );
 }
 
+// PasswordField is outside Settings to preserve input focus during re-renders.
+function PasswordField({
+  label,
+  name,
+  visibilityKey,
+  value,
+  visible,
+  onChange,
+  onToggle,
+}) {
+  return (
+    <div>
+      <label htmlFor={name} className={labelClass}>
+        {label}
+      </label>
+
+      <div className="relative">
+        <input
+          id={name}
+          name={name}
+          type={visible ? 'text' : 'password'}
+          value={value}
+          onChange={onChange}
+          className={`${inputClass} pr-12`}
+          autoComplete="new-password"
+          maxLength={72}
+        />
+
+        <button
+          type="button"
+          onClick={() => onToggle(visibilityKey)}
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Settings() {
   const { user, updateUser } = useAuth();
 
@@ -238,42 +279,6 @@ function Settings() {
     }
   };
 
-  const PasswordField = ({ label, name, visibilityKey, value }) => (
-    <div>
-      <label htmlFor={name} className={labelClass}>
-        {label}
-      </label>
-
-      <div className="relative">
-        <input
-          id={name}
-          name={name}
-          type={showPasswords[visibilityKey] ? 'text' : 'password'}
-          value={value}
-          onChange={handlePasswordChange}
-          className={`${inputClass} pr-12`}
-          autoComplete="new-password"
-          maxLength={72}
-        />
-
-        <button
-          type="button"
-          onClick={() => togglePasswordVisibility(visibilityKey)}
-          aria-label={
-            showPasswords[visibilityKey] ? 'Hide password' : 'Show password'
-          }
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-        >
-          {showPasswords[visibilityKey] ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <div className="mx-auto max-w-5xl space-y-7 pb-10">
       {/* Page heading */}
@@ -451,6 +456,9 @@ function Settings() {
               name="currentPassword"
               visibilityKey="current"
               value={passwords.currentPassword}
+              visible={showPasswords.current}
+              onChange={handlePasswordChange}
+              onToggle={togglePasswordVisibility}
             />
 
             <div className="hidden sm:block" />
@@ -460,6 +468,9 @@ function Settings() {
               name="newPassword"
               visibilityKey="new"
               value={passwords.newPassword}
+              visible={showPasswords.new}
+              onChange={handlePasswordChange}
+              onToggle={togglePasswordVisibility}
             />
 
             <PasswordField
@@ -467,6 +478,9 @@ function Settings() {
               name="confirmPassword"
               visibilityKey="confirm"
               value={passwords.confirmPassword}
+              visible={showPasswords.confirm}
+              onChange={handlePasswordChange}
+              onToggle={togglePasswordVisibility}
             />
           </div>
 
@@ -497,6 +511,7 @@ function Settings() {
         </form>
       </section>
 
+      {/* Security reminder */}
       <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
         <CalendarDays size={18} className="mt-0.5 shrink-0 text-slate-400" />
         <p className="text-xs leading-5 text-slate-500">
