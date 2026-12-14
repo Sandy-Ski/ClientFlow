@@ -21,7 +21,10 @@ function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -148,6 +151,7 @@ function Register() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Full name */}
             <div>
               <label
                 htmlFor="name"
@@ -175,6 +179,7 @@ function Register() {
               </div>
             </div>
 
+            {/* Email address */}
             <div>
               <label
                 htmlFor="email"
@@ -202,6 +207,7 @@ function Register() {
               </div>
             </div>
 
+            {/* Password */}
             <div>
               <label
                 htmlFor="password"
@@ -215,6 +221,7 @@ function Register() {
                   size={18}
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
+
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -238,6 +245,7 @@ function Register() {
               </div>
             </div>
 
+            {/* Confirm password */}
             <div>
               <label
                 htmlFor="confirmPassword"
@@ -246,18 +254,40 @@ function Register() {
                 Confirm password
               </label>
 
-              <input
-                id="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Re-enter your password"
-                required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-              />
+              <div className="relative">
+                <input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  placeholder="Re-enter your password"
+                  required
+                  className="w-full rounded-xl border border-slate-200 py-3 pl-4 pr-12 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowConfirmPassword((current) => !current)
+                  }
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Hide confirm password'
+                      : 'Show confirm password'
+                  }
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
             </div>
 
+            {/* Error message */}
             {error && (
               <div
                 role="alert"
@@ -267,6 +297,7 @@ function Register() {
               </div>
             )}
 
+            {/* Submit button */}
             <button
               type="submit"
               disabled={isSubmitting}
