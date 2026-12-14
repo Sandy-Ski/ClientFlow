@@ -21,7 +21,7 @@ const REFRESH_COOKIE_NAME = 'clientflow_refresh';
 const refreshCookieOptions = {
   httpOnly: true,
   secure: env.COOKIE_SECURE,
-  sameSite: 'lax',
+  sameSite: 'none',
   path: '/api/auth',
   maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
 };
@@ -30,7 +30,7 @@ const clearRefreshCookie = (res) => {
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: 'none',
     path: '/api/auth',
   });
 };
